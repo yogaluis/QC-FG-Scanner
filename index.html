@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>FG Aging Scanner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+body{font-family:Arial;text-align:center;margin:0;background:black;color:white;}
+#reader{width:100%;}
+.result{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:28px;}
+.green{background:#0f9d58;}
+.yellow{background:#f4b400;}
+.red{background:#db4437;}
+.small{font-size:20px;margin-top:10px;}
+button{font-size:22px;padding:15px;margin-top:20px;}
+</style>
+</head>
+<body>
+
+<h2>FG Aging Scanner</h2>
+<button onclick="start()">START SCAN</button>
+<div id="reader"></div>
+<div id="result"></div>
+
+<script>
+function decodeYear(letter){
+const map="ABCDEFGHJKLMNPQRSTUVWXYZ";
+return 2022+map.indexOf(letter);
+}
+function decodeMonth(letter){
+const map="ABCDEFGHJKLM";
+return map.indexOf(letter)+1;
+}
+function daysBetween(a,b){return Math.floor((b-a)/(1000*60*60*24));}
+
+function showResult(status,text){
+const div=document.getElementById("result");
+div.className="result "+status;
+div.innerHTML=text;
+navigator.vibrate?.([200,100,200]);
+setTimeout(()=>{div.innerHTML="";div.className="";},4000);
+}
+
+function process(code){
+let year=decodeYear(code[0]);
+let month=decodeMonth(code[1]);
+let prod=new Date(year,month-1,1);
+let age=daysBetween(prod,new Date());
+
+let status="green",msg="";
+if(age>365){status="red";msg="EXPIRED";}
+else if(age>=330){status="yellow";msg="SEGERA KIRIM";}
+else msg="OK KIRIM";
+
+showResult(status,`<h1>${msg}</h1><div class=small>${code}</div><div class=small>${month}/${year}</div><div class=small>${age} hari</div>`);
+}
+
+let scanner;
+function start(){
+scanner=new Html5Qrcode("reader");
+scanner.start({ facingMode: "environment" },{fps:10,qrbox:250},process);
+}
+</script>
+</body>
+</html>
